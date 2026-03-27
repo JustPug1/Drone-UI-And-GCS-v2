@@ -1,0 +1,3 @@
+C:/Users/motis/OneDrive/Dokument/Drone Folder/Drone UI & GCS/build/CMakeFiles/DroneApp.dir
+C:/Users/motis/OneDrive/Dokument/Drone Folder/Drone UI & GCS/build/CMakeFiles/edit_cache.dir
+C:/Users/motis/OneDrive/Dokument/Drone Folder/Drone UI & GCS/build/CMakeFiles/rebuild_cache.dir
