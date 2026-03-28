@@ -24,106 +24,6 @@ int floatToPWM(float val, bool isBipolar = true) {
     }
 }
 
-// NEW: Modern UI Panel Drawer
-// You can put this in sdl_engine.h later, but it is here for easy testing!
-void draw_modern_panel(SDL_Renderer* renderer, SDL_FRect rect, SDL_FColor bg, SDL_FColor border, SDL_FColor accent) {
-    // 1. Apply a 6-pixel gap so panels don't touch each other
-    rect.x += 6; rect.y += 6;
-    rect.w -= 12; rect.h -= 12;
-
-    // 2. Background (Dark and transparent)
-    SDL_SetRenderDrawColor(renderer, (Uint8)(bg.r * 255), (Uint8)(bg.g * 255), (Uint8)(bg.b * 255), 240);
-    SDL_RenderFillRect(renderer, &rect);
-
-    // // 3. Main Border
-    // SDL_SetRenderDrawColor(renderer, (Uint8)(border.r * 255), (Uint8)(border.g * 255), (Uint8)(border.b * 255), 255);
-    // SDL_RenderRect(renderer, &rect);
-
-    // 4. "Sci-Fi" Accent Header (A bright 3-pixel line at the top of the panel)
-    SDL_FRect accentRect = {rect.x, rect.y, rect.w, 3.0f};
-    SDL_SetRenderDrawColor(renderer, (Uint8)(accent.r * 255), (Uint8)(accent.g * 255), (Uint8)(accent.b * 255), 255);
-    SDL_RenderFillRect(renderer, &accentRect);
-}
-
-void draw_drone_with_engine(RenderEngine& engine, float delta_x, float delta_y, float delta_z, float rad_pitch, float rad_yaw, float rad_roll) {
-    float width = (float)engine.get_width();
-    float height = (float)engine.get_height();
-    float aspect = width / height;
-    
-    // Scale is now perfectly relative to the viewport height!
-    float screen_scale = height / 1000.0f; 
-
-    auto transform = [&](RenderEngine::Point_3D p) {
-        RenderEngine::Point_3D r = engine.rotate_roll(p, rad_roll);
-        r = engine.rotate_pitch(r, rad_pitch);
-        r = engine.rotate_yaw(r, rad_yaw);
-        
-        r.x += delta_x;
-        r.y += delta_y;
-        r.z += delta_z; 
-
-        RenderEngine::Point_2D projected = engine.project(r);
-        projected.x /= aspect; 
-
-        return engine.screen(projected);
-    };
-
-    static const float base = 0.15f; 
-    static const float bw = base * 0.5f, bh = base * 0.3f, bl = base * 1.2f;
-    
-    RenderEngine::Point_3D body_local[8] = {
-        {bw,bh,bl}, {bw,-bh,bl}, {-bw,bh,bl}, {-bw,-bh,bl},
-        {bw,bh,-bl}, {bw,-bh,-bl}, {-bw,bh,-bl}, {-bw,-bh,-bl}
-    };
-    
-    RenderEngine::Point_2D body_screen[8];
-    for (int i=0; i<8; i++) body_screen[i] = transform(body_local[i]);
-
-    float body_thickness = 2.0f * screen_scale;
-    float arm_thickness = 15.0f * screen_scale;
-    float arrow_thickness = 6.0f * screen_scale; 
-    float ring_thickness = 1.5f * screen_scale;
-
-    static const int b_edges[12][2] = {{0,1},{2,3},{4,5},{6,7},{0,2},{2,6},{6,4},{4,0},{1,3},{3,7},{7,5},{5,1}};
-    for (const auto& e : b_edges) 
-        engine.draw_thick_line(body_screen[e[0]], body_screen[e[1]], body_thickness);
-
-    RenderEngine::Point_2D arrow_base = transform({0.0f, 0.0f, bl});
-    RenderEngine::Point_2D arrow_tip  = transform({0.0f, 0.0f, bl + (base * 1.5f)});
-    RenderEngine::Point_2D arrow_left  = transform({-base * 0.4f, 0.0f, bl + (base * 0.8f)});
-    RenderEngine::Point_2D arrow_right = transform({base * 0.4f, 0.0f, bl + (base * 0.8f)});
-
-    engine.draw_thick_line(arrow_base, arrow_tip, arrow_thickness);
-    engine.draw_thick_line(arrow_tip, arrow_left, arrow_thickness);
-    engine.draw_thick_line(arrow_tip, arrow_right, arrow_thickness);
-
-    RenderEngine::Point_2D center_screen = transform({0.0f, 0.0f, 0.0f});
-    static const RenderEngine::Point_3D motors[4] = {
-        {base*5, 0, base*3.5}, {-base*5, 0, base*3.5}, 
-        {base*5, 0, -base*3.5}, {-base*5, 0, -base*3.5}
-    };
-
-    for (int i=0; i<4; i++) {
-        RenderEngine::Point_2D m_pos = transform(motors[i]);
-        engine.draw_thick_line(center_screen, m_pos, arm_thickness);
-
-        for (int s=0; s<16; s++) {
-            float a1 = (float)s * (2.0f * std::numbers::pi_v<float> / 16.0f);
-            float a2 = (float)(s+1) * (2.0f * std::numbers::pi_v<float> / 16.0f);
-            auto get_ring_pt = [&](float angle, float h) {
-                return transform({
-                    motors[i].x + std::cos(angle) * (base * 0.5f), 
-                    motors[i].y + h * base, 
-                    motors[i].z + std::sin(angle) * (base * 0.5f)
-                });
-            };
-            engine.draw_thick_line(get_ring_pt(a1, 0.2f), get_ring_pt(a2, 0.2f), ring_thickness); 
-            engine.draw_thick_line(get_ring_pt(a1, -0.2f), get_ring_pt(a2, -0.2f), ring_thickness); 
-            engine.draw_thick_line(get_ring_pt(a1, 0.2f), get_ring_pt(a1, -0.2f), ring_thickness); 
-        }
-    }
-}
-
 int main(int argc, char* argv[]) {
     DroneTelemetry data;
     int w, h;
@@ -228,10 +128,10 @@ int main(int argc, char* argv[]) {
             float fh = (float)h;
 
             // Draw Panels
-            draw_modern_panel(sdl->renderer, {0, 0, fw * 0.25f, fh * 0.80f}, panelBg, panelBorder, accentColor);
-            draw_modern_panel(sdl->renderer, {fw * 0.25f, 0, fw * 0.50f, fh * 0.80f}, panelBg, panelBorder, accentColor);
-            draw_modern_panel(sdl->renderer, {fw * 0.75f, 0, fw * 0.25f, fh * 0.80f}, panelBg, panelBorder, accentColor);
-            draw_modern_panel(sdl->renderer, {0, fh * 0.80f, fw, fh * 0.20f}, panelBg, panelBorder, accentColor);
+            sdl->drawPanel(sdl->renderer, {0, 0, fw * 0.25f, fh * 0.80f}, panelBg, panelBorder, accentColor);
+            sdl->drawPanel(sdl->renderer, {fw * 0.25f, 0, fw * 0.50f, fh * 0.80f}, panelBg, panelBorder, accentColor);
+            sdl->drawPanel(sdl->renderer, {fw * 0.75f, 0, fw * 0.25f, fh * 0.80f}, panelBg, panelBorder, accentColor);
+            sdl->drawPanel(sdl->renderer, {0, fh * 0.80f, fw, fh * 0.20f}, panelBg, panelBorder, accentColor);
 
             // Telemetry Update
             data = py->getTelemetry();
@@ -243,7 +143,16 @@ int main(int argc, char* argv[]) {
 
             // If Disarmed, maybe make the drone wireframe #A03472 (Plum/Magenta) 
             // as we discussed earlier to visually show it's safe!
-            draw_drone_with_engine(*engine, delta_x, delta_y, delta_z, data.pitch, data.yaw, data.roll);
+            // Explicitly name the variables so order doesn't matter
+            engine->draw_drone({
+                .roll   = (float)data.roll,
+                .pitch  = (float)data.pitch,
+                .yaw    = (float)data.yaw,
+                .dx     = delta_x,
+                .dy     = delta_y,
+                .dz     = delta_z,      // This is now correctly 2.0f
+                .aspect = (fw * 0.5f) / (fh * 0.80f) // Calculate aspect ratio for the center viewport!
+            });
             
             SDL_SetRenderViewport(sdl->renderer, nullptr); 
             engine->update_size(w, h);

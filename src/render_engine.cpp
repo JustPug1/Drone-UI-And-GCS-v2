@@ -11,6 +11,13 @@ RenderEngine::RenderEngine(int w, int h, SDL_Renderer* r) {
     this->renderer = r;
 }
 
+RenderEngine::~RenderEngine() {
+    // We don't call SDL_DestroyRenderer here because SDL_Engine owns it.
+    // We just set our local pointer to null to be safe.
+    this->renderer = nullptr;
+    std::cout << "[RE] RenderEngine helper shut down." << std::endl;
+}
+
 float RenderEngine::to_radians(float degrees) {
     // Simple converter from degress to radians
 
@@ -52,8 +59,11 @@ RenderEngine::Point_2D RenderEngine::project(const Point_3D& p) {
     // as they get further away from the camera.
 
     Point_2D new_point;
-    new_point.x = p.x / p.z;
-    new_point.y = p.y / p.z;
+    // Safety: prevent division by zero if the drone is too close
+    float z_safe = (std::abs(p.z) < 0.1f) ? 0.1f : p.z; 
+
+    new_point.x = p.x / z_safe;
+    new_point.y = p.y / z_safe;
 
     return new_point;
 }
@@ -149,38 +159,121 @@ void RenderEngine::draw_filled_triangle(Point_2D p1, Point_2D p2, Point_2D p3) {
     SDL_RenderGeometry(renderer, nullptr, verts, 3, indices, 3);
 }
 
-RenderEngine::~RenderEngine() {
-    // We don't call SDL_DestroyRenderer here because SDL_Engine owns it.
-    // We just set our local pointer to null to be safe.
-    this->renderer = nullptr;
-    std::cout << "[RE] RenderEngine helper shut down." << std::endl;
+
+RenderEngine::Point_2D RenderEngine::transform_and_project(const Point_3D& p, const TransformState& state) {
+    Point_3D r;
+
+    // 1. Rotation
+    r = rotate_roll(p, state.roll);
+    r = rotate_pitch(r, state.pitch);
+    r = rotate_yaw(r, state.yaw);
+    
+    // 2. Translation (Offset)
+    r.x += state.dx;
+    r.y += state.dy;
+    r.z += state.dz;
+
+    // 3. Perspective Projection
+    Point_2D projected = project(r);
+
+    // 4. Aspect Ratio Correction
+    projected.x /= state.aspect;
+
+    // 5. Map to Screen Pixels
+    return screen(projected);
 }
 
 RenderEngine::Point_3D RenderEngine::rotate_roll(const Point_3D& p, float angle) {
     // Rotates the point around the Z-axis (tilting the drone left or right).
     // Affects X and Y coordinates while Z remains unchanged.
 
-    float c = std::cos(angle);
-    float s = std::sin(angle);
-    return { p.x * c - p.y * s, p.x * s + p.y * c, p.z };
+    float s = sinf(angle), c = cosf(angle);
+    return { p.x, p.y * c - p.z * s, p.y * s + p.z * c };
 }
 
 RenderEngine::Point_3D RenderEngine::rotate_pitch(const Point_3D& p, float angle) {
     // Rotates the point around the X-axis (tilting the nose up or down).
     // Affects Y and Z coordinates while X remains unchanged.
 
-    float c = std::cos(angle);
-    float s = std::sin(angle);
-    return { p.x, p.y * c - p.z * s, p.y * s + p.z * c };
+    float s = sinf(angle), c = cosf(angle);
+    return { p.x * c + p.z * s, p.y, -p.x * s + p.z * c };
 }
 
 RenderEngine::Point_3D RenderEngine::rotate_yaw(const Point_3D& p, float angle) {
     // Rotates the point around the Y-axis (turning the nose left or right).
     // Affects X and Z coordinates while Y remains unchanged.
 
-    float c = std::cos(angle);
-    float s = std::sin(angle);
-    return { p.x * c + p.z * s, p.y, -p.x * s + p.z * c };
+    float s = sinf(angle), c = cosf(angle);
+    return { p.x * c - p.y * s, p.x * s + p.y * c, p.z };
+}
+
+void RenderEngine::draw_drone(const TransformState& state) {
+    float screen_scale = (float)height / 1000.0f;
+    
+    // Geometry Constants
+    static const float base = 0.15f; 
+    static const float bw = base * 0.5f, bh = base * 0.3f, bl = base * 1.2f;
+    
+    // 1. DRAW BODY (The Cube)
+    Point_3D body_local[8] = {
+        {bw,bh,bl}, {bw,-bh,bl}, {-bw,bh,bl}, {-bw,-bh,bl},
+        {bw,bh,-bl}, {bw,-bh,-bl}, {-bw,bh,-bl}, {-bw,-bh,-bl}
+    };
+    
+    Point_2D body_screen[8];
+    for (int i=0; i<8; i++) body_screen[i] = transform_and_project(body_local[i], state);
+
+    float body_thickness = 2.0f * screen_scale;
+    static const int b_edges[12][2] = {
+        {0,1},{2,3},{4,5},{6,7},{0,2},{2,6},{6,4},{4,0},{1,3},{3,7},{7,5},{5,1}
+    };
+
+    SDL_SetRenderDrawColor(renderer, 200, 200, 200, 255); // Light Gray
+    for (const auto& e : b_edges) 
+        draw_thick_line(body_screen[e[0]], body_screen[e[1]], body_thickness);
+
+    // 2. DRAW DIRECTION ARROW (Front indicator)
+    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); // Red for Front
+    Point_2D arrow_base = transform_and_project({0, 0, bl}, state);
+    Point_2D arrow_tip  = transform_and_project({0, 0, bl + (base * 1.5f)}, state);
+    Point_2D arrow_l    = transform_and_project({-base * 0.4f, 0, bl + (base * 0.8f)}, state);
+    Point_2D arrow_r    = transform_and_project({base * 0.4f, 0, bl + (base * 0.8f)}, state);
+
+    draw_thick_line(arrow_base, arrow_tip, 6.0f * screen_scale);
+    draw_thick_line(arrow_tip, arrow_l, 6.0f * screen_scale);
+    draw_thick_line(arrow_tip, arrow_r, 6.0f * screen_scale);
+
+    // 3. DRAW ARMS AND MOTORS
+    Point_2D center_screen = transform_and_project({0, 0, 0}, state);
+    static const Point_3D motors[4] = {
+        {base*5, 0, base*3.5}, {-base*5, 0, base*3.5}, 
+        {base*5, 0, -base*3.5}, {-base*5, 0, -base*3.5}
+    };
+
+    for (int i=0; i<4; i++) {
+        Point_2D m_pos = transform_and_project(motors[i], state);
+        SDL_SetRenderDrawColor(renderer, 100, 100, 100, 255);
+        draw_thick_line(center_screen, m_pos, 15.0f * screen_scale);
+
+        // Motor Rings (Cylindrical visual)
+        SDL_SetRenderDrawColor(renderer, 0, 255, 255, 255); // Cyan rings
+        for (int s=0; s<16; s++) {
+            float a1 = (float)s * (2.0f * std::numbers::pi_v<float> / 16.0f);
+            float a2 = (float)(s+1) * (2.0f * std::numbers::pi_v<float> / 16.0f);
+            
+            auto get_ring_pt = [&](float angle, float h_off) {
+                return transform_and_project({
+                    motors[i].x + std::cos(angle) * (base * 0.5f), 
+                    motors[i].y + h_off * base, 
+                    motors[i].z + std::sin(angle) * (base * 0.5f)
+                }, state);
+            };
+
+            draw_thick_line(get_ring_pt(a1, 0.2f), get_ring_pt(a2, 0.2f), 1.5f * screen_scale); 
+            draw_thick_line(get_ring_pt(a1, -0.2f), get_ring_pt(a2, -0.2f), 1.5f * screen_scale); 
+            draw_thick_line(get_ring_pt(a1, 0.2f), get_ring_pt(a1, -0.2f), 1.5f * screen_scale); 
+        }
+    }
 }
 
 void RenderEngine::update_size(int w, int h) {

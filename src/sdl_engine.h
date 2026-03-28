@@ -1,34 +1,54 @@
 #pragma once
+
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <unordered_map>
 #include <string>
-#include <memory>
+#include <vector>
 #include "SDL_Controller.h"
 
 class SDL_Engine {
 public:
+    // Structure to hold texture data and its destination rectangle
     struct Texture {
         SDL_Texture* tex = nullptr;
-        SDL_FRect rect = {0, 0, 0, 0};
+        SDL_FRect rect = { 0, 0, 0, 0 };
     };
 
 private:
-    std::unordered_map<std::string, Texture> textureMap;
-    bool initialized = false;
+    // Window and Renderer properties
+    const char* window_name;
+    int width;
+    int height;
+    SDL_InitFlags init_flags;
+    SDL_WindowFlags window_flags;
+
+    // SDL Handles
+    SDL_Window* window = nullptr;
+    SDL_Gamepad* gamepad = nullptr;
+
+    // Internal storage for loaded textures
+    std::unordered_map<std::string, Texture> TextureMap;
+
+    // Private helper to find and open the first available gamepad
+    SDL_Gamepad* Connect_First_Controller();
 
 public:
-    SDL_Window* window = nullptr;
+    // Public handles for external access (RenderEngine needs the renderer)
     SDL_Renderer* renderer = nullptr;
-    std::unique_ptr<SDL_Controller> controller; // RAII management
+    SDL_Controller* controller = nullptr;
 
-    SDL_Engine(const char* name, int w, int h);
+    // Constructor & Destructor
+    SDL_Engine(const char* window_name, int w, int h, 
+               SDL_InitFlags init_flags = SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD, 
+               SDL_WindowFlags window_flags = SDL_WINDOW_RESIZABLE);
     ~SDL_Engine();
 
-    void CreateTexture(const std::string& name, const char* path, SDL_FRect rect);
+    // Texture Management
+    void CreateTexture(const std::string& name, const char* path, SDL_FRect initialRect);
+    void TexturePosition(const std::string& name, float x, float y, float w, float h);
     void RenderTexture(const std::string& name);
-    void DrawHUDPanel(SDL_FRect rect, SDL_FColor bgColor, SDL_FColor borderColor);
-    
-    // Check if engine is actually running
-    bool isRunning() const { return initialized; }
+
+    // UI Rendering
+    void drawPanel(SDL_Renderer* renderer, SDL_FRect rect, SDL_FColor bgColor, SDL_FColor borderColor, SDL_FColor accent);
 };

@@ -27,6 +27,13 @@ public:
         int end;
     };
 
+    // Holds the current state of the "camera" or world transform
+    struct TransformState {
+        float roll, pitch, yaw;
+        float dx, dy, dz;
+        float aspect;
+    };
+
 private:
     int width; // screen width
     int height; // screen height
@@ -35,6 +42,15 @@ private:
     // Store object data inside the class
     // std::vector<Point_3D> vertices;
     // std::vector<Edge> edges;
+
+    // --- The Math Pipeline ---
+    // This is the "separate" logic you requested. It handles the 3D -> 2D flow.
+    Point_2D transform_and_project(const Point_3D& p, const TransformState& state);
+
+    // Rotators
+    Point_3D rotate_roll(const Point_3D& p, float angle);
+    Point_3D rotate_pitch(const Point_3D& p, float angle);
+    Point_3D rotate_yaw(const Point_3D& p, float angle);
     
 
 public:
@@ -60,10 +76,8 @@ public:
     void draw_thick_line(Point_2D p1, Point_2D p2, float thickness);
     void draw_filled_triangle(Point_2D p1, Point_2D p2, Point_2D p3);
 
-    // Rotators
-    Point_3D rotate_roll(const Point_3D& p, float angle);
-    Point_3D rotate_pitch(const Point_3D& p, float angle);
-    Point_3D rotate_yaw(const Point_3D& p, float angle);
+    // The main drawing function
+    void draw_drone(const TransformState& state);
 
     void update_size(int w, int h);
 };
