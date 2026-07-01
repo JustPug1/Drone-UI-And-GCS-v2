@@ -8,6 +8,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
+  "C:/Users/motis/OneDrive/Dokument/Drone Folder/Drone UI & GCS/src/hud_renderer.cpp" "CMakeFiles/DroneApp.dir/src/hud_renderer.cpp.obj" "gcc" "CMakeFiles/DroneApp.dir/src/hud_renderer.cpp.obj.d"
   "C:/Users/motis/OneDrive/Dokument/Drone Folder/Drone UI & GCS/src/main.cpp" "CMakeFiles/DroneApp.dir/src/main.cpp.obj" "gcc" "CMakeFiles/DroneApp.dir/src/main.cpp.obj.d"
   "C:/Users/motis/OneDrive/Dokument/Drone Folder/Drone UI & GCS/src/python_manager.cpp" "CMakeFiles/DroneApp.dir/src/python_manager.cpp.obj" "gcc" "CMakeFiles/DroneApp.dir/src/python_manager.cpp.obj.d"
   "C:/Users/motis/OneDrive/Dokument/Drone Folder/Drone UI & GCS/src/render_engine.cpp" "CMakeFiles/DroneApp.dir/src/render_engine.cpp.obj" "gcc" "CMakeFiles/DroneApp.dir/src/render_engine.cpp.obj.d"

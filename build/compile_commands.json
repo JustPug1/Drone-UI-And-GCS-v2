@@ -28,5 +28,11 @@
   "command": "C:\\mingw64\\bin\\g++.exe  @CMakeFiles/DroneApp.dir/includes_CXX.rsp -g -std=gnu++20 -o CMakeFiles\\DroneApp.dir\\src\\sdl_controller.cpp.obj -c \"C:\\Users\\motis\\OneDrive\\Dokument\\Drone Folder\\Drone UI & GCS\\src\\sdl_controller.cpp\"",
   "file": "C:/Users/motis/OneDrive/Dokument/Drone Folder/Drone UI & GCS/src/sdl_controller.cpp",
   "output": "CMakeFiles/DroneApp.dir/src/sdl_controller.cpp.obj"
+},
+{
+  "directory": "C:/Users/motis/OneDrive/Dokument/Drone Folder/Drone UI & GCS/build",
+  "command": "C:\\mingw64\\bin\\g++.exe  @CMakeFiles/DroneApp.dir/includes_CXX.rsp -g -std=gnu++20 -o CMakeFiles\\DroneApp.dir\\src\\hud_renderer.cpp.obj -c \"C:\\Users\\motis\\OneDrive\\Dokument\\Drone Folder\\Drone UI & GCS\\src\\hud_renderer.cpp\"",
+  "file": "C:/Users/motis/OneDrive/Dokument/Drone Folder/Drone UI & GCS/src/hud_renderer.cpp",
+  "output": "CMakeFiles/DroneApp.dir/src/hud_renderer.cpp.obj"
 }
 ]

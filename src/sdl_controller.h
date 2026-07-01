@@ -22,4 +22,5 @@ public:
 
     void update();
     bool isConnected() const;
+    const char* getName() const;
 };

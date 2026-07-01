@@ -1,4 +1,6 @@
 file(REMOVE_RECURSE
+  "CMakeFiles/DroneApp.dir/src/hud_renderer.cpp.obj"
+  "CMakeFiles/DroneApp.dir/src/hud_renderer.cpp.obj.d"
   "CMakeFiles/DroneApp.dir/src/main.cpp.obj"
   "CMakeFiles/DroneApp.dir/src/main.cpp.obj.d"
   "CMakeFiles/DroneApp.dir/src/python_manager.cpp.obj"

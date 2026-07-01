@@ -39,7 +39,7 @@
 				{
 					"directoryIndex" : 0,
 					"id" : "DroneApp::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-DroneApp-Debug-a3910d4682dbfcc9e862.json",
+					"jsonFile" : "target-DroneApp-Debug-b76535264d4d76972a2d.json",
 					"name" : "DroneApp",
 					"projectIndex" : 0
 				}
@@ -55,6 +55,6 @@
 	"version" : 
 	{
 		"major" : 2,
-		"minor" : 8
+		"minor" : 6
 	}
 }

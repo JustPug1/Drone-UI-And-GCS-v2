@@ -48,15 +48,15 @@ SDL_Engine::~SDL_Engine() {
     }
     TextureMap.clear();
 
-    if (gamepad) {
-        SDL_CloseGamepad(gamepad);
-        std::cout << "[SDL] Gamepad handle closed." << std::endl;
-    }
-
+    // NOTE: `gamepad` and `controller`'s internal handle are the SAME SDL_Gamepad*
+    // (this->gamepad is handed to `new SDL_Controller(...)` in the constructor).
+    // SDL_Controller owns and closes it; closing it here too would be a double-close
+    // on an already-freed handle.
     if (controller) {
         delete controller;
         std::cout << "[SDL] SDL_Controller object deleted." << std::endl;
     }
+    gamepad = nullptr;
 
     if (renderer) {
         SDL_DestroyRenderer(renderer);
@@ -124,7 +124,7 @@ void SDL_Engine::RenderTexture(const std::string& name) {
     }
 }
 
-void SDL_Engine::drawPanel(SDL_Renderer* renderer, SDL_FRect rect, SDL_FColor bgColor, SDL_FColor borderColor, SDL_FColor accent) {
+SDL_FRect SDL_Engine::drawPanel(SDL_Renderer* renderer, SDL_FRect rect, SDL_FColor bgColor, SDL_FColor borderColor, SDL_FColor accent) {
     // 1. Apply a 6-pixel gap so panels don't touch each other
     rect.x += 6; rect.y += 6;
     rect.w -= 12; rect.h -= 12;
@@ -142,4 +142,9 @@ void SDL_Engine::drawPanel(SDL_Renderer* renderer, SDL_FRect rect, SDL_FColor bg
     SDL_FRect accentRect = {rect.x, rect.y, rect.w, 3.0f};
     SDL_SetRenderDrawColor(renderer, (Uint8)(accent.r * 255), (Uint8)(accent.g * 255), (Uint8)(accent.b * 255), 255);
     SDL_RenderFillRect(renderer, &accentRect);
+
+    // 3. Hand back the usable content area (below the accent bar, with padding)
+    // so callers don't have to re-derive this panel's internal inset math.
+    const float pad = 16.0f;
+    return SDL_FRect{ rect.x + pad, rect.y + accentRect.h + 10.0f, rect.w - 2.0f * pad, rect.h - accentRect.h - 10.0f - pad };
 }

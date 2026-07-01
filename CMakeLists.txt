@@ -19,12 +19,13 @@ link_directories(${CMAKE_CURRENT_SOURCE_DIR}/lib)
 link_directories("C:/SDL3-3.4.0/x86_64-w64-mingw32/lib")
 
 # 5. Create the Executive
-add_executable(DroneApp 
-    src/main.cpp 
-    src/python_manager.cpp 
-    src/render_engine.cpp 
+add_executable(DroneApp
+    src/main.cpp
+    src/python_manager.cpp
+    src/render_engine.cpp
     src/sdl_engine.cpp
     src/sdl_controller.cpp
+    src/hud_renderer.cpp
 )
 
 # 6. Link Libraries

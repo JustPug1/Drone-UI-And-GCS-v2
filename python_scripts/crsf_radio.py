@@ -3,7 +3,7 @@ import threading
 import time
 
 class CRSF_Radio:
-    def __init__(self, port='COM6', baud_rate=420000, connection_timeout=60):
+    def __init__(self, port='COM7', baud_rate=420000, connection_timeout=60):
         self.serial_lock = threading.Lock()
         
         # --- Telemetry Data Cache ---
@@ -141,7 +141,8 @@ class CRSF_Radio:
         packet = bytearray([0xC8, 24]) + crc_data + bytearray([crc])
         
         with self.serial_lock:
-            self.ser.write(packet)
+            self.ser.write(packet) # type: ignore
+            print(f"[PYTHON] {packet}")
 
     def close(self):
         self.telemetry_running = False

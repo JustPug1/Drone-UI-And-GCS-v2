@@ -192,7 +192,7 @@ CMakeFiles/DroneApp.dir/src/sdl_engine.cpp.obj: \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/15.2.0/include/c++/bits/stl_vector.h \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/15.2.0/include/c++/bits/stl_bvector.h \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/15.2.0/include/c++/bits/vector.tcc \
- C:\Users\motis\OneDrive\Dokument\Drone\ Folder\Drone\ UI\ &\ GCS\src\SDL_Controller.h \
+ C:\Users\motis\OneDrive\Dokument\Drone\ Folder\Drone\ UI\ &\ GCS\src\sdl_controller.h \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/15.2.0/include/c++/iostream \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/15.2.0/include/c++/ostream \
  C:/mingw64/lib/gcc/x86_64-w64-mingw32/15.2.0/include/c++/bits/ostream.h \

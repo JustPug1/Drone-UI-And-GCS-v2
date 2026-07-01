@@ -5,7 +5,7 @@
 #include <unordered_map>
 #include <string>
 #include <vector>
-#include "SDL_Controller.h"
+#include "sdl_controller.h"
 
 class SDL_Engine {
 public:
@@ -50,5 +50,7 @@ public:
     void RenderTexture(const std::string& name);
 
     // UI Rendering
-    void drawPanel(SDL_Renderer* renderer, SDL_FRect rect, SDL_FColor bgColor, SDL_FColor borderColor, SDL_FColor accent);
+    // Returns the usable content rect inside the panel (below the accent bar,
+    // with padding already applied) so callers don't duplicate this inset math.
+    SDL_FRect drawPanel(SDL_Renderer* renderer, SDL_FRect rect, SDL_FColor bgColor, SDL_FColor borderColor, SDL_FColor accent);
 };

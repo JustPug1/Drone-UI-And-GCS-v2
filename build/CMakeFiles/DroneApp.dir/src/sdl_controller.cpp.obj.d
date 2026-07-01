@@ -1,6 +1,6 @@
 CMakeFiles/DroneApp.dir/src/sdl_controller.cpp.obj: \
  C:\Users\motis\OneDrive\Dokument\Drone\ Folder\Drone\ UI\ &\ GCS\src\sdl_controller.cpp \
- C:\Users\motis\OneDrive\Dokument\Drone\ Folder\Drone\ UI\ &\ GCS\src\SDL_Controller.h \
+ C:\Users\motis\OneDrive\Dokument\Drone\ Folder\Drone\ UI\ &\ GCS\src\sdl_controller.h \
  C:/Users/motis/OneDrive/Dokument/DRONEF~1/DRONEU~1/include/SDL3/SDL.h \
  C:/Users/motis/OneDrive/Dokument/DRONEF~1/DRONEU~1/include/SDL3/SDL_stdinc.h \
  C:/Users/motis/OneDrive/Dokument/DRONEF~1/DRONEU~1/include/SDL3/SDL_platform_defines.h \

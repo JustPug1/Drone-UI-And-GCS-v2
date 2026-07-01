@@ -1,4 +1,4 @@
-#include "SDL_Controller.h"
+#include "sdl_controller.h"
 
 SDL_Controller::SDL_Controller(SDL_Gamepad* attachedGamepad) : gamepad(attachedGamepad) {
     if (gamepad) {
@@ -40,4 +40,10 @@ void SDL_Controller::update() {
 
 bool SDL_Controller::isConnected() const {
     return gamepad != nullptr && SDL_GamepadConnected(gamepad);
+}
+
+const char* SDL_Controller::getName() const {
+    if (!gamepad) return "None";
+    const char* name = SDL_GetGamepadName(gamepad);
+    return name ? name : "Unknown Controller";
 }
